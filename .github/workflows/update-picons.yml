@@ -48,6 +48,18 @@ jobs:
       - name: Sync build-source
         run: rsync -a --delete picons-source/build-source/ build-source/
 
+      - name: Checkout extra logos
+        uses: actions/checkout@v4
+        with:
+          repository: PiconBrowser/extra-logos
+          path: extra-logos
+
+      - name: Merge extra logos
+        run: |
+          rsync -a --exclude=.gitkeep extra-logos/logos/ build-source/logos/
+          cp extra-logos/srefs.map srefs.map
+          grep -v -e "^#" -e "^$" srefs.map | cut -d= -f2 | sort -u | sed "s/.*/&=&/" >> build-source/utf8snp.index
+
       - name: Remove outdated pngs
         run: |
           git diff --name-only HEAD -- build-source/logos/ \
@@ -71,6 +83,7 @@ jobs:
           mkdir -p pages/info
           cp pngs/*.png pages/
           cp info/files.md5 info/files.map pages/info/
+          cp srefs.map pages/info/
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
