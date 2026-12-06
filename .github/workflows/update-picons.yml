@@ -14,6 +14,14 @@ concurrency:
   group: update-picons
   cancel-in-progress: false
 
+env:
+  SET_TITLE: 400x240 light transparent
+  SET_SIZE: 400x240
+  SET_LOGO_AREA: 370x210
+  SET_TYPE: light
+  SET_BACKGROUND: transparent
+  SET_SOURCE: picons/picons + PiconBrowser/extra-logos
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -25,6 +33,8 @@ jobs:
 
       - name: Checkout this repo
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Restore pngs from gh-pages
         run: |
@@ -68,7 +78,7 @@ jobs:
             | xargs -r -I{} rm -f "pngs/{}.png"
 
       - name: Build picons
-        run: bash 2-build-picons.sh 400x240 370x210 light transparent
+        run: bash 2-build-picons.sh "$SET_SIZE" "$SET_LOGO_AREA" "$SET_TYPE" "$SET_BACKGROUND"
 
       - name: Commit build-source
         run: |
@@ -76,6 +86,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add build-source/
           git diff --staged --quiet || git commit -m "Update build-source"
+          git pull --rebase -X theirs origin main
           git push
 
       - name: Prepare GitHub Pages content
@@ -84,6 +95,25 @@ jobs:
           cp pngs/*.png pages/
           cp info/files.md5 info/files.map pages/info/
           cp srefs.map pages/info/
+
+      - name: Write set info
+        run: |
+          sample=prosieben.png
+          [ -f "pages/$sample" ] || sample=""
+          jq -n \
+            --arg id "${GITHUB_REPOSITORY#*/}" \
+            --arg title "$SET_TITLE" \
+            --arg size "$SET_SIZE" \
+            --arg logoArea "$SET_LOGO_AREA" \
+            --arg type "$SET_TYPE" \
+            --arg background "$SET_BACKGROUND" \
+            --arg sample "$sample" \
+            --argjson files "$(find pages -maxdepth 1 -name '*.png' | wc -l)" \
+            --arg updated "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg source "$SET_SOURCE" \
+            '{id: $id, title: $title, size: $size, logoArea: $logoArea, type: $type, background: $background, sample: $sample, files: $files, updated: $updated, source: $source, status: "active"} | with_entries(select(.value != ""))' \
+            > pages/info/set.json
+          cat pages/info/set.json
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

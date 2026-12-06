@@ -25,6 +25,7 @@ The built PNG files and index files are published to GitHub Pages (no git histor
 | `/<logoname>.png` | Channel logo PNG |
 | `/info/files.md5` | MD5 checksums of all PNGs |
 | `/info/files.map` | Service name → logo name mappings (only where they differ) |
+| `/info/set.json` | Set description (id, title, size, style, sample picon, file count, update time, source) |
 
 ## Update Schedule
 
