@@ -1,0 +1,13 @@
+{
+  "id": "400-light-transparent",
+  "title": "400x240 light transparent",
+  "size": "400x240",
+  "logoArea": "370x210",
+  "type": "light",
+  "background": "transparent",
+  "sample": "prosieben.png",
+  "files": 11646,
+  "updated": "2026-12-11T21:53:11Z",
+  "source": "picons/picons + PiconBrowser/extra-logos",
+  "status": "active"
+}
